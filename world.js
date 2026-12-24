@@ -208,6 +208,30 @@ for(let k=0;k<16;k++){
 }
 batchScenery();
 
-robot=new T.Group();scene.add(robot);box(.65,.65,.42,0x91c6dc,0,.85,0,robot);box(.92,.64,.55,0xeaf6ff,0,1.48,0,robot);box(.72,.39,.04,0x18364c,0,1.48,.295,robot);for(let x of [-.2,.2])mesh(new T.SphereGeometry(.08,12,8),0x64f0ce,x,1.49,.33,robot);for(let x of [-.43,.43]){let g=new T.Group();g.position.set(x,1.08,0);robot.add(g);box(.15,.53,.16,0xeaf6ff,0,-.25,0,g);limbs.push(g)}for(let x of [-.2,.2]){let g=new T.Group();g.position.set(x,.58,0);robot.add(g);box(.19,.45,.22,0xeaf6ff,0,-.22,0,g);box(.22,.12,.34,0x9cc6d8,0,-.47,.07,g);limbs.push(g)}box(.05,.25,.05,0x92c8dc,0,1.91,0,robot);mesh(new T.SphereGeometry(.09,10,8),0xffcc65,0,2.08,0,robot);document.getElementById('placeName').textContent=names[i];}
-let last=0;function frame(t){requestAnimationFrame(frame);if(!renderer||!scene)return;let dt=Math.min(.05,(t-last)/1000||.016);last=t;let target=walking&&t-lastInput<950?Math.min(4.5,1.1+pace/150):0;velocity+=(target-velocity)*Math.min(1,dt*5);position+=velocity*dt;if(position>80){position-=125;camera.position.x-=125;}phase+=velocity*dt*5;let swing=Math.min(1,velocity)*Math.sin(phase)*.65;limbs.forEach((g,j)=>g.rotation.x=swing*([1,-1,-1,1][j]));robot.position.set(position,Math.abs(Math.sin(phase))*Math.min(.09,velocity*.04),0);robot.rotation.y=1.05;camera.position.set(position-1,3.6,8.5);camera.lookAt(position+Math.min(2,camera.aspect*1.5),.65,-2);let sun=scene.userData.sun;sun.position.set(position-12,22,12);sun.target.position.set(position,0,0);scene.userData.animate(t*.001);renderer.render(scene,camera)}requestAnimationFrame(frame);
-let mode='stage',random=0;const select=document.getElementById('background');function pick(){mode=select.value;random=Math.floor(Math.random()*16);setup(mode==='stage'?0:mode==='random'?random:Number(mode))}select.addEventListener('change',pick);window.tourWorld={begin(){random=Math.floor(Math.random()*16);idx=-1;setup(mode==='stage'?0:mode==='random'?random:Number(mode));walking=true},stage(s){if(mode==='stage')setup(s%8);walking=true},progress(p){},step(speed){lastInput=performance.now();pace=speed;walking=true},pause(){walking=false;lastInput=0},reset(){walking=false;velocity=0;position=-45}};pick();window.tourWorld.reset();
+robot=new T.Group();scene.add(robot);box(.65,.65,.42,0x91c6dc,0,.85,0,robot);box(.92,.64,.55,0xeaf6ff,0,1.48,0,robot);box(.72,.39,.04,0x18364c,0,1.48,.295,robot);for(let x of [-.2,.2])mesh(new T.SphereGeometry(.08,12,8),0x64f0ce,x,1.49,.33,robot);for(let x of [-.43,.43]){let g=new T.Group();g.position.set(x,1.08,0);robot.add(g);box(.15,.53,.16,0xeaf6ff,0,-.25,0,g);limbs.push(g)}for(let x of [-.2,.2]){let g=new T.Group();g.position.set(x,.58,0);robot.add(g);box(.19,.45,.22,0xeaf6ff,0,-.22,0,g);box(.22,.12,.34,0x9cc6d8,0,-.47,.07,g);limbs.push(g)}box(.05,.25,.05,0x92c8dc,0,1.91,0,robot);mesh(new T.SphereGeometry(.09,10,8),0xffcc65,0,2.08,0,robot);dress();document.getElementById('placeName').textContent=names[i];}
+const labelPoint=new T.Vector3();
+function dress(){
+ if(!robot||!window.botProfile)return;
+ const {skin,color}=window.botProfile();
+ const old=robot.getObjectByName('gear');
+ if(old){robot.remove(old);old.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})}
+ const gear=new T.Group();gear.name='gear';robot.add(gear);
+ robot.children[0].material.color.set(color);robot.children[1].material.color.set(color);
+ for(const o of robot.children.slice(-3,-1))o.visible=!skin;
+ for(const side of [-1,1]){
+   const x=side*.32;
+   if(skin===1){const ear=mesh(new T.SphereGeometry(.12,12,8),color,x,2,.01,gear);ear.scale.y=2.7;ear.rotation.z=-side*.16}
+   if(skin===2)cone(.21,.38,color,x,1.92,0,gear,4);
+   if(skin===3){const wing=box(.17,.56,.32,color,side*.53,1.62,0,gear);wing.rotation.z=-side*.42}
+   if(skin===4)cone(.14,.32,0xffd856,x,1.94,0,gear,6);
+   if(skin===5)mesh(new T.SphereGeometry(.2,12,8),color,x,1.82,0,gear);
+ }
+ if(skin===4){box(.85,.13,.48,0xffcf56,0,1.84,0,gear);cone(.16,.42,0xffd856,0,2,0,gear,6)}
+}
+function tagRobot(){
+ const tag=document.getElementById('botTag');if(!tag||!window.botProfile)return;
+ labelPoint.set(0,2.42,0);robot.localToWorld(labelPoint);labelPoint.project(camera);
+ tag.hidden=false;tag.style.left=(labelPoint.x+1)*50+'%';tag.style.top=(1-labelPoint.y)*50+'%';
+}
+let last=0;function frame(t){requestAnimationFrame(frame);if(!renderer||!scene)return;let dt=Math.min(.05,(t-last)/1000||.016);last=t;let target=walking&&t-lastInput<950?Math.min(4.5,1.1+pace/150):0;velocity+=(target-velocity)*Math.min(1,dt*5);position+=velocity*dt;if(position>80){position-=125;camera.position.x-=125;}phase+=velocity*dt*5;let swing=Math.min(1,velocity)*Math.sin(phase)*.65;limbs.forEach((g,j)=>g.rotation.x=swing*([1,-1,-1,1][j]));robot.position.set(position,Math.abs(Math.sin(phase))*Math.min(.09,velocity*.04),0);robot.rotation.y=1.05;camera.position.set(position-1,3.6,8.5);camera.lookAt(position+Math.min(2,camera.aspect*1.5),.65,-2);let sun=scene.userData.sun;sun.position.set(position-12,22,12);sun.target.position.set(position,0,0);scene.userData.animate(t*.001);renderer.render(scene,camera);tagRobot()}requestAnimationFrame(frame);
+let mode='stage',random=0;const select=document.getElementById('background');function pick(){mode=select.value;random=Math.floor(Math.random()*16);setup(mode==='stage'?0:mode==='random'?random:Number(mode))}select.addEventListener('change',pick);window.tourWorld={dress,begin(){random=Math.floor(Math.random()*16);idx=-1;setup(mode==='stage'?0:mode==='random'?random:Number(mode));walking=true},stage(s){if(mode==='stage')setup(s%8);walking=true},progress(p){},step(speed){lastInput=performance.now();pace=speed;walking=true},pause(){walking=false;lastInput=0},reset(){walking=false;velocity=0;position=-45}};pick();window.tourWorld.reset();
